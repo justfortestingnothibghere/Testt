@@ -1,0 +1,31 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>nt config status</title>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--tx:#111;--mu:#6b7280;--ac:#0a84ff}
+@media(prefers-color-scheme:dark){:root{--bg:#0b0b0f;--card:#17171c;--tx:#f2f2f7;--mu:#9a9aa5}}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,sans-serif;padding:16px}
+main{max-width:640px;margin:auto}.c{background:var(--card);border-radius:16px;padding:16px;margin:12px 0}
+h1{font-size:20px}h2{font-size:13px;color:var(--mu);text-transform:uppercase;margin:0 0 6px}
+pre{overflow:auto;font-size:12px}.mu{color:var(--mu)}
+</style></head><body><main>
+<h1>iarmxn nt: live config</h1>
+<div class="c"><h2>Version</h2><div id="v">Loading…</div></div>
+<div class="c"><h2>Banner</h2><div id="b"></div></div>
+<div class="c"><h2>Alert</h2><div id="a"></div></div>
+<div class="c"><h2>Raw JSON</h2><pre id="r"></pre></div>
+<p class="mu" id="t"></p>
+<script>
+async function load(){
+  try{
+    const j=await (await fetch('config.json?t='+Date.now(),{cache:'no-store'})).json();
+    const v=j.version||{},b=j.banner||{},a=j.alert||{};
+    const set=(id,s)=>document.getElementById(id).textContent=s;
+    set('v','Latest v'+(v.latest_name||'')+' (build '+v.latest+'), min supported '+v.min_supported+(v.force_update?' · FORCE UPDATE':''));
+    set('b',b.enabled?(b.title?b.title+': ':'')+b.text:'Off');
+    set('a',a.enabled?'['+a.level+'] '+(a.title?a.title+': ':'')+a.message:'Off');
+    set('r',JSON.stringify(j,null,2));
+    set('t','Updated '+(j.updated_at||'?')+' · refreshed '+new Date().toLocaleTimeString());
+  }catch(e){document.getElementById('v').textContent='Could not load config.json';}
+}
+load();setInterval(load,30000);
+</script></main></body></html>
