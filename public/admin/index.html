@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>nt config admin</title>
+<style>
+:root{--bg:#f2f3f7;--card:#fff;--tx:#111827;--mu:#6b7280;--bd:#e5e7eb;--ac:#0a84ff;--ok:#30d158;--wa:#ff9f0a;--er:#ff453a;--in:#f3f4f6}
+@media(prefers-color-scheme:dark){:root{--bg:#0b0b0f;--card:#16161b;--tx:#f2f2f7;--mu:#9a9aa5;--bd:#2a2a31;--in:#1f1f26}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 16px;border-bottom:1px solid var(--bd);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+header h1{font-size:17px;margin:0;flex:1;min-width:140px}
+main{max-width:720px;margin:auto;padding:12px 16px 80px}
+section{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px 16px;margin:12px 0}
+h2{font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--mu);margin:0 0 10px}
+label{display:block;font-size:13px;color:var(--mu);margin:10px 0 4px}
+input[type=text],input[type=number],input[type=url],input[type=datetime-local],input[type=password],select,textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--bd);background:var(--in);color:var(--tx);font:inherit}
+textarea{min-height:76px;resize:vertical}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1;min-width:120px}
+.sw{display:flex;align-items:center;justify-content:space-between;padding:8px 0}
+.sw span{color:var(--tx);font-size:15px}
+button{font:inherit;border:0;border-radius:10px;padding:9px 14px;background:var(--in);color:var(--tx);cursor:pointer;border:1px solid var(--bd)}
+button.p{background:var(--ac);color:#fff;border-color:var(--ac)}
+button:active{opacity:.7}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.kv{display:flex;gap:8px;margin:6px 0}.kv input:first-child{flex:0 0 38%}
+pre{background:var(--in);border-radius:10px;padding:10px;overflow:auto;font-size:12px;max-height:280px}
+.pv{border-radius:16px;padding:12px 14px;margin-top:8px;color:#fff}
+.err{color:var(--er);font-size:13px;margin:4px 0}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:12px;opacity:0;transition:.2s;pointer-events:none}
+#toast.on{opacity:1}
+</style></head><body>
+<header>
+  <h1>nt config admin</h1>
+  <button id="bLoad">Load live</button>
+  <button class="p" id="bPub">Publish</button>
+</header>
+<main>
+
+<section><h2>Version</h2>
+  <div class="row">
+    <div><label>Latest build (number)</label><input type="number" min="0" data-path="version.latest" data-type="int"></div>
+    <div><label>Version name</label><input type="text" data-path="version.latest_name" placeholder="1.0.0"></div>
+    <div><label>Min supported build</label><input type="number" min="0" data-path="version.min_supported" data-type="int"></div>
+  </div>
+  <div class="sw"><span>Force update (block app until updated)</span><input type="checkbox" data-path="version.force_update"></div>
+  <label>Update URL (https)</label><input type="url" data-path="version.update_url" placeholder="https://...">
+  <label>Release notes (one per line)</label><textarea data-path="version.release_notes" data-type="lines"></textarea>
+  <div class="tools"><button id="bPlus">+1 version</button><button id="bMin">min = latest</button></div>
+</section>
+
+<section><h2>Banner message</h2>
+  <div class="sw"><span>Enabled</span><input type="checkbox" data-path="banner.enabled"></div>
+  <div class="row">
+    <div><label>Style</label><select data-path="banner.style"><option>info</option><option>success</option><option>warning</option><option>danger</option></select></div>
+    <div><label>ID (changes = shown again)</label><input type="text" data-path="banner.id"></div>
+  </div>
+  <label>Title</label><input type="text" data-path="banner.title">
+  <label>Text</label><textarea data-path="banner.text"></textarea>
+  <div class="row">
+    <div><label>Link</label><input type="url" data-path="banner.link"></div>
+    <div><label>Link label</label><input type="text" data-path="banner.link_label"></div>
+  </div>
+  <div class="row">
+    <div><label>Starts at</label><input type="datetime-local" data-path="banner.starts_at" data-type="date"></div>
+    <div><label>Expires at</label><input type="datetime-local" data-path="banner.expires_at" data-type="date"></div>
+  </div>
+  <div class="sw"><span>Users can dismiss</span><input type="checkbox" data-path="banner.dismissible"></div>
+  <div class="sw"><span>Also show as glass banner</span><input type="checkbox" data-path="banner.show_as_notification"></div>
+  <div class="pv" id="pvB"></div>
+</section>
+
+<section><h2>Warning / Emergency</h2>
+  <div class="sw"><span>Enabled</span><input type="checkbox" data-path="alert.enabled"></div>
+  <div class="row">
+    <div><label>Level</label><select data-path="alert.level"><option>warning</option><option>emergency</option></select></div>
+    <div><label>ID</label><input type="text" data-path="alert.id"></div>
+  </div>
+  <label>Title</label><input type="text" data-path="alert.title">
+  <label>Message</label><textarea data-path="alert.message"></textarea>
+  <div class="row">
+    <div><label>Link</label><input type="url" data-path="alert.link"></div>
+    <div><label>Link label</label><input type="text" data-path="alert.link_label"></div>
+  </div>
+  <div class="row">
+    <div><label>Starts at</label><input type="datetime-local" data-path="alert.starts_at" data-type="date"></div>
+    <div><label>Expires at</label><input type="datetime-local" data-path="alert.expires_at" data-type="date"></div>
+  </div>
+  <div class="sw"><span>Users can dismiss</span><input type="checkbox" data-path="alert.dismissible"></div>
+  <div class="sw"><span>Show as glass banner on phone</span><input type="checkbox" data-path="alert.show_as_notification"></div>
+  <div class="tools">
+    <button data-tpl="server">Server issue</button>
+    <button data-tpl="security">Security update</button>
+    <button data-tpl="maint">Planned maintenance</button>
+  </div>
+  <div class="pv" id="pvA"></div>
+</section>
+
+<section><h2>Maintenance mode</h2>
+  <div class="sw"><span>Pause all banners and island</span><input type="checkbox" data-path="maintenance.enabled"></div>
+  <label>Message</label><input type="text" data-path="maintenance.message">
+</section>
+
+<section><h2>Feature switches</h2><div id="feats"></div>
+  <div class="tools"><input type="text" id="newFeat" placeholder="new_feature_name" style="flex:1"><button id="addFeat">Add</button></div>
+</section>
+
+<section><h2>Links</h2><div id="links"></div>
+  <div class="tools"><button id="addLink">Add link</button></div>
+</section>
+
+<section><h2>More</h2>
+  <label>Message of the day</label><input type="text" data-path="motd">
+  <label>Poll every (minutes, 5 to 1440)</label><input type="number" min="5" max="1440" data-path="poll_minutes" data-type="int">
+</section>
+
+<section><h2>Validation</h2><div id="errs" class="err"></div></section>
+
+<section><h2>JSON preview</h2><pre id="json"></pre>
+  <div class="tools">
+    <button id="bDl">Download</button><button id="bCp">Copy</button>
+    <button id="bPaste">Paste JSON</button><button id="bImp">Import file</button>
+    <input type="file" id="file" accept=".json,application/json" hidden>
+  </div>
+</section>
+
+<section><h2>Publish to GitHub</h2>
+  <p style="color:var(--mu);font-size:13px;margin:0 0 6px">Token stays only in this browser. It needs Contents: read and write on the repo.</p>
+  <div class="row">
+    <div><label>Repo (owner/name)</label><input type="text" id="gRepo" placeholder="you/nt-config"></div>
+    <div><label>Branch</label><input type="text" id="gBranch" placeholder="main"></div>
+  </div>
+  <label>File path</label><input type="text" id="gPath" placeholder="public/config.json">
+  <label>Token</label><input type="password" id="gTok" autocomplete="off">
+</section>
+</main>
+<div id="toast"></div>
+
+<script>
+const DEF={schema:1,updated_at:"",version:{latest:1,latest_name:"1.0.0",min_supported:1,force_update:false,update_url:"",release_notes:[]},
+banner:{enabled:false,id:"banner-1",style:"info",title:"",text:"",link:"",link_label:"",dismissible:true,show_as_notification:false,starts_at:"",expires_at:""},
+alert:{enabled:false,id:"alert-1",level:"warning",title:"",message:"",link:"",link_label:"",dismissible:true,show_as_notification:true,starts_at:"",expires_at:""},
+maintenance:{enabled:false,message:""},
+features:{glass_banners:true,island:true,wallpaper:true,sound:true,system_events:true},
+links:{support:"",telegram:"",instagram:"",website:"",privacy:""},motd:"",poll_minutes:15};
+let cfg=JSON.parse(JSON.stringify(DEF));
+const $=s=>document.querySelector(s);
+const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}return null};
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2200)}
+function getP(o,p){return p.split('.').reduce((a,k)=>a==null?a:a[k],o)}
+function setP(o,p,v){const ks=p.split('.');const l=ks.pop();const t=ks.reduce((a,k)=>a[k]=a[k]||{},o);t[l]=v}
+function merge(d,s){for(const k in d){if(s&&s[k]!==undefined){if(d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}}
+  if(s)for(const k of ['features','links']){if(s[k]&&typeof s[k]==='object')d[k]=Object.assign({},s[k])}return d}
+function toLocal(iso){if(!iso)return'';const d=new Date(iso);if(isNaN(d))return'';const p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes())}
+function toIso(v){if(!v)return'';const d=new Date(v);return isNaN(d)?'':d.toISOString()}
+
+function fill(){
+  document.querySelectorAll('[data-path]').forEach(el=>{
+    const v=getP(cfg,el.dataset.path);
+    if(el.type==='checkbox')el.checked=!!v;
+    else if(el.dataset.type==='lines')el.value=(v||[]).join('\n');
+    else if(el.dataset.type==='date')el.value=toLocal(v);
+    else el.value=v==null?'':v;
+  });
+  renderFeats();renderLinks();render();
+}
+function readEl(el){
+  const t=el.dataset.type;
+  if(el.type==='checkbox')return el.checked;
+  if(t==='int'){const n=parseInt(el.value,10);return isNaN(n)?0:n}
+  if(t==='lines')return el.value.split('\n').map(s=>s.trim()).filter(Boolean);
+  if(t==='date')return toIso(el.value);
+  return el.value;
+}
+let textSnap={};
+document.addEventListener('input',e=>{
+  const el=e.target;if(!el.dataset||!el.dataset.path)return;
+  setP(cfg,el.dataset.path,readEl(el));
+  for(const g of ['banner','alert']){
+    if(el.dataset.path===g+'.'+(g==='banner'?'text':'message')||el.dataset.path===g+'.title'){
+      const idEl=document.querySelector('[data-path="'+g+'.id"]');
+      if(!textSnap[g]){textSnap[g]=cfg[g].id}
+      const nid=g+'-'+Date.now().toString(36);cfg[g].id=nid;idEl.value=nid;
+    }
+  }
+  render();
+});
+document.addEventListener('change',e=>{const el=e.target;if(el.dataset&&el.dataset.path){setP(cfg,el.dataset.path,readEl(el));render()}});
+
+function renderFeats(){
+  const box=$('#feats');box.innerHTML='';
+  for(const k of Object.keys(cfg.features)){
+    const d=document.createElement('div');d.className='sw';
+    d.innerHTML='<span></span><span><input type="checkbox"> <button>x</button></span>';
+    d.firstChild.textContent=k;
+    const cb=d.querySelector('input');cb.checked=!!cfg.features[k];
+    cb.onchange=()=>{cfg.features[k]=cb.checked;render()};
+    d.querySelector('button').onclick=()=>{delete cfg.features[k];renderFeats();render()};
+    box.appendChild(d);
+  }
+}
+function renderLinks(){
+  const box=$('#links');box.innerHTML='';
+  for(const k of Object.keys(cfg.links)){
+    const d=document.createElement('div');d.className='kv';
+    d.innerHTML='<input type="text"><input type="url" placeholder="https://..."><button>x</button>';
+    const [a,b,x]=d.children;a.value=k;b.value=cfg.links[k];
+    b.oninput=()=>{cfg.links[k]=b.value;render()};
+    a.onchange=()=>{const n=a.value.trim();if(!n||n in cfg.links){a.value=k;return}const nl={};for(const q in cfg.links)nl[q===k?n:q]=cfg.links[q];cfg.links=nl;renderLinks();render()};
+    x.onclick=()=>{delete cfg.links[k];renderLinks();render()};
+    box.appendChild(d);
+  }
+}
+$('#addFeat').onclick=()=>{const n=$('#newFeat').value.trim().replace(/\W+/g,'_');if(!n)return;cfg.features[n]=true;$('#newFeat').value='';renderFeats();render()};
+$('#addLink').onclick=()=>{let n='link',i=1;while(n in cfg.links)n='link'+(++i);cfg.links[n]='';renderLinks();render()};
+
+const COL={info:'#0a84ff',success:'#30d158',warning:'#ff9f0a',danger:'#ff453a',emergency:'#ff453a'};
+function pv(el,color,title,text,on){el.style.background=color;el.style.opacity=on?1:.35;el.innerHTML='';
+  const b=document.createElement('b');b.textContent=title||'(no title)';const p=document.createElement('div');p.textContent=text||'(no text)';el.append(b,p)}
+
+function validate(){
+  const e=[],c=cfg,v=c.version;
+  if(v.min_supported>v.latest)e.push('min_supported is higher than latest');
+  if(v.update_url&&!/^https?:\/\//.test(v.update_url))e.push('update_url must start with http(s)');
+  if(v.force_update&&!v.update_url)e.push('force_update is on but update_url is empty');
+  for(const g of ['banner','alert']){
+    const it=c[g];
+    if(it.enabled&&!(g==='banner'?it.text:it.message)&&!it.title)e.push(g+' is enabled but has no text');
+    if(it.link&&!/^https?:\/\//.test(it.link))e.push(g+' link must start with http(s)');
+    if(it.starts_at&&it.expires_at&&it.starts_at>=it.expires_at)e.push(g+' expires before it starts');
+  }
+  for(const k in c.links)if(c.links[k]&&!/^https?:\/\//.test(c.links[k]))e.push('link "'+k+'" must start with http(s)');
+  if(c.poll_minutes<5||c.poll_minutes>1440)e.push('poll_minutes must be 5 to 1440');
+  return e;
+}
+function render(){
+  cfg.updated_at=new Date().toISOString();
+  pv($('#pvB'),COL[cfg.banner.style]||COL.info,cfg.banner.title,cfg.banner.text,cfg.banner.enabled);
+  pv($('#pvA'),COL[cfg.alert.level]||COL.warning,cfg.alert.title,cfg.alert.message,cfg.alert.enabled);
+  $('#json').textContent=JSON.stringify(cfg,null,2);
+  const e=validate();$('#errs').innerHTML='';
+  if(!e.length){$('#errs').style.color='var(--ok)';$('#errs').textContent='All good'}
+  else{$('#errs').style.color='var(--er)';e.forEach(m=>{const d=document.createElement('div');d.textContent=m;$('#errs').appendChild(d)})}
+  LS('nt-draft',JSON.stringify(cfg));
+}
+
+const TPL={
+ server:{level:'warning',title:'Server issue',message:'We are facing a server issue. Some features may be slow. We are working on it.'},
+ security:{level:'emergency',title:'Security update',message:'Please update the app now to stay protected.'},
+ maint:{level:'warning',title:'Planned maintenance',message:'The service will be briefly unavailable for maintenance.'}};
+document.querySelectorAll('[data-tpl]').forEach(b=>b.onclick=()=>{
+  Object.assign(cfg.alert,TPL[b.dataset.tpl],{enabled:true,id:'alert-'+Date.now().toString(36)});fill();toast('Template applied')});
+$('#bPlus').onclick=()=>{
+  const v=cfg.version;v.latest++;
+  const p=(v.latest_name||'1.0.0').split('.').map(n=>parseInt(n,10)||0);while(p.length<3)p.push(0);p[2]++;v.latest_name=p.join('.');fill()};
+$('#bMin').onclick=()=>{cfg.version.min_supported=cfg.version.latest;fill()};
+
+function text(){return JSON.stringify(cfg,null,2)+'\n'}
+$('#bDl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text()],{type:'application/json'}));a.download='config.json';a.click()};
+$('#bCp').onclick=async()=>{try{await navigator.clipboard.writeText(text());toast('Copied')}catch(e){toast('Copy failed')}};
+function adopt(s){try{const j=JSON.parse(s);cfg=merge(JSON.parse(JSON.stringify(DEF)),j);fill();toast('Loaded')}catch(e){toast('Invalid JSON')}}
+$('#bPaste').onclick=()=>{const s=prompt('Paste config JSON');if(s)adopt(s)};
+$('#bImp').onclick=()=>$('#file').click();
+$('#file').onchange=e=>{const f=e.target.files[0];if(f)f.text().then(adopt)};
+$('#bLoad').onclick=async()=>{try{const r=await fetch('../config.json?t='+Date.now(),{cache:'no-store'});adopt(await r.text())}catch(e){toast('Could not load live config')}};
+
+for(const [id,k] of [['gRepo','nt-repo'],['gBranch','nt-branch'],['gPath','nt-path'],['gTok','nt-tok']]){
+  const el=$('#'+id);el.value=LS(k)||'';el.oninput=()=>LS(k,el.value.trim())}
+$('#bPub').onclick=async()=>{
+  const errs=validate();if(errs.length&&!confirm('Validation problems:\n- '+errs.join('\n- ')+'\n\nPublish anyway?'))return;
+  const repo=$('#gRepo').value.trim(),br=$('#gBranch').value.trim()||'main',path=($('#gPath').value.trim()||'public/config.json'),tok=$('#gTok').value.trim();
+  if(!/^[\w.-]+\/[\w.-]+$/.test(repo)||!tok){toast('Fill repo and token');return}
+  const api='https://api.github.com/repos/'+repo+'/contents/'+path.split('/').map(encodeURIComponent).join('/');
+  const H={Authorization:'Bearer '+tok,Accept:'application/vnd.github+json'};
+  try{
+    let sha;const g=await fetch(api+'?ref='+encodeURIComponent(br),{headers:H});
+    if(g.ok)sha=(await g.json()).sha;else if(g.status!==404)throw new Error('GET '+g.status);
+    const body={message:'Update config',branch:br,content:btoa(unescape(encodeURIComponent(text())))};if(sha)body.sha=sha;
+    const r=await fetch(api,{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},H),body:JSON.stringify(body)});
+    if(!r.ok)throw new Error('PUT '+r.status);
+    toast('Published. Netlify will redeploy in a minute');
+  }catch(e){toast('Publish failed: '+e.message)}
+};
+
+try{const d=LS('nt-draft');if(d)cfg=merge(JSON.parse(JSON.stringify(DEF)),JSON.parse(d))}catch(e){}
+fill();
+</script>
+</body></html>
