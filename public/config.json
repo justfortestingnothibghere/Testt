@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-07T08:33:08.175Z",
+  "updated_at": "2026-12-07T08:36:19.894Z",
   "version": {
     "latest": 1,
     "latest_name": "1.0.0",
@@ -19,21 +19,21 @@
     "link_label": "Follow Us",
     "dismissible": true,
     "show_as_notification": false,
-    "starts_at": "2026-12-07T09:32:00.000Z",
+    "starts_at": "2026-12-07T09:40:00.000Z",
     "expires_at": "2026-12-10T09:56:00.000Z"
   },
   "alert": {
     "enabled": true,
-    "id": "alert-mxbqhwel",
+    "id": "alert-mxd0lv5w",
     "level": "emergency",
     "title": "Security update",
-    "message": "Please update the app now to stay protected.",
-    "link": "https://brilliant-marshmallow-c7291a.netlify.app/config.json",
+    "message": "Please Give Us A Feedback If You Want An Update!",
+    "link": "https://telegram.me/mr_arman_08",
     "link_label": "Bfbfb",
     "dismissible": true,
     "show_as_notification": true,
-    "starts_at": "2026-12-06T11:04:00.000Z",
-    "expires_at": "2026-12-06T11:10:00.000Z"
+    "starts_at": "2026-12-07T08:38:00.000Z",
+    "expires_at": "2026-12-08T11:10:00.000Z"
   },
   "maintenance": {
     "enabled": false,
@@ -53,6 +53,6 @@
     "website": "",
     "privacy": ""
   },
-  "motd": "Show Your Support for more updates",
+  "motd": "Show Your Support for more updates TG:- @MR_ARMAN_08",
   "poll_minutes": 15
 }
